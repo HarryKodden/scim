@@ -16,18 +16,27 @@
 | code/events/builder.py               |      107 |       15 |     86% |82-84, 87-89, 120-132, 192 |
 | code/events/config.py                |       29 |        2 |     93% |    38, 42 |
 | code/events/delivery/\_\_init\_\_.py |        2 |        0 |    100% |           |
-| code/events/delivery/dispatch.py     |       22 |        2 |     91% |     37-38 |
+| code/events/delivery/dispatch.py     |       27 |        4 |     85% |34-35, 45-46 |
 | code/events/delivery/poll.py         |       59 |        1 |     98% |        31 |
 | code/events/delivery/push.py         |       36 |        0 |    100% |           |
 | code/events/feed\_events.py          |       79 |       13 |     84% |43, 49, 59-66, 79, 81, 95, 97, 109, 124, 139, 149 |
 | code/events/feed\_registry.py        |       88 |       18 |     80% |41-54, 83, 90-91, 98-101, 126, 136 |
-| code/events/keys.py                  |       64 |        5 |     92% |37, 62-63, 107, 117 |
+| code/events/keys.py                  |       79 |        5 |     94% |38, 63-64, 108, 135 |
 | code/events/mapping.py               |       15 |        0 |    100% |           |
 | code/events/prefer.py                |       17 |        2 |     88% |     28-29 |
 | code/events/publisher.py             |       37 |        7 |     81% |60, 67-74, 111-117 |
 | code/events/signing.py               |       16 |        0 |    100% |           |
+| code/events/ssf/\_\_init\_\_.py      |        4 |        0 |    100% |           |
+| code/events/ssf/auth.py              |       25 |        1 |     96% |        43 |
+| code/events/ssf/constants.py         |       10 |        0 |    100% |           |
+| code/events/ssf/delivery.py          |       55 |       10 |     82% |38, 40, 44, 48, 68-81, 83 |
+| code/events/ssf/fanout.py            |       23 |       11 |     52% | 20, 23-32 |
+| code/events/ssf/metadata.py          |       47 |        4 |     91% |35, 47, 70, 74 |
+| code/events/ssf/store.py             |      121 |       16 |     87% |52-53, 91, 112-113, 120, 127, 131, 145, 159, 166-171 |
+| code/events/ssf/streams.py           |       89 |       12 |     87% |24, 39, 42, 52, 54, 62, 89, 102, 108, 130, 148, 154 |
+| code/events/ssf/tokens.py            |       22 |        2 |     91% |    19, 40 |
 | code/filter.py                       |      197 |       32 |     84% |138-139, 162-165, 201, 217-243, 260-261, 268, 290, 299, 306 |
-| code/main.py                         |       55 |        8 |     85% |87-89, 93-95, 117, 121 |
+| code/main.py                         |       57 |       10 |     82% |87-91, 95-97, 119, 123 |
 | code/routers/\_\_init\_\_.py         |      218 |       21 |     90% |39, 78, 117-118, 191, 250, 256, 261, 267-268, 297, 317, 337-338, 369, 373-375, 390-391, 394 |
 | code/routers/async\_results.py       |       11 |        0 |    100% |           |
 | code/routers/bulk.py                 |       29 |        3 |     90% | 35, 63-64 |
@@ -36,7 +45,7 @@
 | code/routers/groups.py               |       81 |       11 |     86% |143-147, 155, 163-164, 184, 188, 213-216 |
 | code/routers/resource.py             |       20 |        0 |    100% |           |
 | code/routers/schema.py               |       18 |        0 |    100% |           |
-| code/routers/ssf.py                  |       20 |        1 |     95% |        21 |
+| code/routers/ssf.py                  |      229 |       44 |     81% |53, 56, 103, 106, 118-119, 125, 128, 137-138, 147, 154, 159, 162, 169, 172, 186, 204, 213, 221, 240, 244, 248, 250, 253, 278, 283, 286, 290, 296, 300-302, 306, 315-324 |
 | code/routers/users.py                |      124 |       22 |     82% |162-173, 189-195, 224, 230-234, 242, 251-252, 264-273, 294, 320-321 |
 | code/schema.py                       |      159 |       10 |     94% |68-69, 98, 232, 247, 369-370, 398-401 |
 | code/scim\_errors.py                 |       58 |        6 |     90% |42, 109, 119-125, 146 |
@@ -44,7 +53,7 @@
 | code/services/groups.py              |       83 |       16 |     81% |36-37, 53-54, 73-74, 79, 84, 92-93, 105, 108, 112-113, 137-138 |
 | code/services/users.py               |      101 |       14 |     86% |41, 55-56, 75-76, 89, 97-98, 117-118, 139, 145-146, 156 |
 | code/versioning.py                   |       73 |       14 |     81% |21-24, 30, 36, 43-45, 53, 60, 89, 92, 105 |
-| test/conftest.py                     |       61 |       19 |     69% |31-51, 67-68, 73-74, 79-80, 85-86 |
+| test/conftest.py                     |       66 |       21 |     68% |31-51, 67-68, 73-74, 79-80, 85-86, 91-92 |
 | test/test\_async\_jobs\_unit.py      |       24 |        0 |    100% |           |
 | test/test\_async\_requests.py        |      150 |        5 |     97% |   258-265 |
 | test/test\_auth.py                   |        8 |        0 |    100% |           |
@@ -66,9 +75,10 @@
 | test/test\_scim\_errors.py           |       77 |        0 |    100% |           |
 | test/test\_services.py               |      113 |        0 |    100% |           |
 | test/test\_ssf\_discovery.py         |       47 |        0 |    100% |           |
+| test/test\_ssf\_transmitter.py       |      200 |        1 |     99% |       385 |
 | test/test\_user.py                   |       71 |        0 |    100% |           |
 | test/test\_validation.py             |       10 |        0 |    100% |           |
-| **TOTAL**                            | **4005** |  **322** | **92%** |           |
+| **TOTAL**                            | **4837** |  **428** | **91%** |           |
 
 
 ## Setup coverage badge
