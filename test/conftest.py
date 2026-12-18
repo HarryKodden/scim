@@ -85,6 +85,12 @@ def reset_file_backed_data(setup_data):
     except ImportError:
         pass
 
+    try:
+        from events.ssf.store import clear_ssf_state
+        clear_ssf_state()
+    except ImportError:
+        pass
+
 
 @pytest.fixture(scope="module")
 def test_app(setup_data):

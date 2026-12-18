@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 _LOCK = threading.Lock()
 _CACHED: Optional["SigningKey"] = None
+_SSF_CACHED: Optional["SigningKey"] = None
 
 
 @dataclass(frozen=True)
@@ -110,16 +111,44 @@ def load_signing_key(force_reload: bool = False) -> Optional[SigningKey]:
         return _CACHED
 
 
+def load_ssf_signing_key() -> SigningKey:
+    """
+    RSA key used to sign OpenID SSF SETs and published in JWKS.
+
+    Prefer configured SET signing material. When none is present, generate an
+    ephemeral 2048-bit key so SSF receivers can verify ``secevent+jwt`` tokens.
+    This does not change RFC 9967 unsigned JSON delivery defaults.
+    """
+    global _SSF_CACHED
+    configured = load_signing_key()
+    if configured is not None:
+        return configured
+    with _LOCK:
+        if _SSF_CACHED is not None:
+            return _SSF_CACHED
+        logger.warning(
+            "No SET signing key configured: generating an ephemeral RSA key for SSF"
+        )
+        pem = _generate_rsa_pem()
+        algorithm = os.environ.get("SET_SIGNING_ALGORITHM", "RS256")
+        if algorithm.upper().startswith("HS"):
+            algorithm = "RS256"
+        key_id = os.environ.get("SET_SIGNING_KEY_ID", "scim-set-1")
+        _SSF_CACHED = SigningKey(
+            private_key_pem=pem, algorithm=algorithm, key_id=key_id
+        )
+        return _SSF_CACHED
+
+
 def jwks_document() -> Dict[str, Any]:
-    """Public JWK Set for SET verification, or empty keys when RSA is not configured."""
-    key = load_signing_key()
-    if key is None:
-        return {"keys": []}
+    """Public JWK Set for SET verification."""
+    key = load_ssf_signing_key()
     return {"keys": [key.public_jwk()]}
 
 
 def reset_signing_key_cache() -> None:
     """Test helper: drop the cached RSA key so the next load reads the environment again."""
-    global _CACHED
+    global _CACHED, _SSF_CACHED
     with _LOCK:
         _CACHED = None
+        _SSF_CACHED = None

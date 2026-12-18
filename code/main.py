@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse
 from schema import HealthCheck
 from routers import BASE_PATH, async_results, bulk, config, feeds, resource, schema, ssf, users, groups
 from scim_errors import register_scim_exception_handlers
-from events.keys import load_signing_key
+from events.keys import load_signing_key, load_ssf_signing_key
 
 LOGLEVEL = os.environ.get('LOGLEVEL', 'ERROR').upper()
 logging.basicConfig(level=LOGLEVEL)
@@ -87,6 +87,8 @@ def warm_set_signing_key() -> None:
     key = load_signing_key()
     if key is not None:
         logger.info("SET signing ready: alg=%s kid=%s", key.algorithm, key.key_id)
+    ssf_key = load_ssf_signing_key()
+    logger.info("SSF signing ready: alg=%s kid=%s", ssf_key.algorithm, ssf_key.key_id)
 
 
 if len(BASE_PATH) > 1:

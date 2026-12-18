@@ -408,12 +408,24 @@ Set `SET_SIGNING_SECRET` for HMAC (`HS256`) compact JWS SETs, or configure an RS
 receivers such as [easyssf](https://github.com/easyssf/easyssf). Without signing, SETs are posted as
 JSON for simpler receiver development.
 
-With RSA signing enabled the service publishes:
+The service is an OpenID Shared Signals Framework 1.0 transmitter. Discovery and
+stream management are independent of RFC 9967 feed delivery:
 
-- `GET /.well-known/jwks.json` — public JWK Set
-- `GET /.well-known/ssf-configuration` — minimal transmitter metadata (`issuer`, `jwks_uri`)
+- `GET /.well-known/ssf-configuration` — transmitter metadata (`issuer`, JWKS, stream endpoints)
+- `GET /.well-known/jwks.json` — RSA public JWK Set (an ephemeral key is generated when none is configured)
+- `POST/GET/PATCH/PUT/DELETE /ssf/streams` — stream configuration (`?stream_id=` on read/delete)
+- `GET/POST /ssf/status` — stream status (`enabled`, `paused`, `disabled`)
+- `POST /ssf/verify` — request a verification SET (`204`)
+- `POST /ssf/subjects:add` / `POST /ssf/subjects:remove` — subject control
+- `POST /ssf/poll?stream_id=` — RFC 8936 poll
 
-For local demos, `SET_SIGNING_GENERATE_RSA=true` creates an ephemeral RSA key on startup.
+Stream management and poll require `Authorization: Bearer` with the API key.
+Access tokens in the URI query are rejected. Push streams deliver
+`application/secevent+jwt` to the receiver `endpoint_url`.
+
+Set `SET_ISSUER` to the public `https://` URL of the service so metadata and SET
+`iss` match discovery. For local demos, `SET_SIGNING_GENERATE_RSA=true` also
+enables RSA signing of RFC 9967 SETs.
 
 In production, set `SET_PUSH_REQUIRE_TLS=true` so only `https://` push URLs are accepted.
 

@@ -26,6 +26,14 @@ def deliver_set(set_token: Dict[str, Any], config: EventConfig) -> bool:
     if config.poll_enabled:
         store_set_for_poll(set_token)
         stored = True
+
+    try:
+        from events.ssf.fanout import fanout_set
+
+        fanout_set(set_token)
+    except Exception:
+        logger.exception("SSF stream fan-out failed: jti=%s", set_token.get("jti"))
+
     if not config.push_enabled:
         return stored
 

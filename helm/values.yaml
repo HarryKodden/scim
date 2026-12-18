@@ -24,6 +24,8 @@ environment:
 # RFC 9967 Security Event Tokens (SET) — see TODO.md
 #- name: SET_ISSUER
 #  value: https://scim.example.com
+#- name: SET_SIGNING_GENERATE_RSA
+#  value: "true"
 #- name: SET_AUDIENCE
 #  value: https://receiver.example.com
 #- name: SET_PUSH_URL
