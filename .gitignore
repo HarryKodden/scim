@@ -130,7 +130,7 @@ dmypy.json
 
 data/*
 docker-compose.yml
-
+integration/
 Pipfile.lock
 
 TODO.md

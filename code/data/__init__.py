@@ -46,6 +46,9 @@ irods_zone = os.environ.get("IRODS_ZONE", None)
 irods_admin_username = os.environ.get("IRODS_ADMIN_USERNAME", None)
 irods_admin_password = os.environ.get("IRODS_ADMIN_PASSWORD", None)
 
+# Backend option: Headscale
+headscale_url = os.environ.get("HEADSCALE_URL", None)
+
 user_model = Plugin().USERS
 group_model = Plugin().GROUPS
 
@@ -129,6 +132,11 @@ elif irods_host:
         irods_admin_password,
         irods_zone
     )
+elif headscale_url:
+    from data.plugins.headscale import HeadscalePlugin
+
+    Users = HeadscalePlugin(user_model)
+    Groups = HeadscalePlugin(group_model)
 else:
     from data.plugins.file import FilePlugin
 

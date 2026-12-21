@@ -75,6 +75,16 @@ environment:
 #- name: DATA_PATH
 #  value: /mnt/data/xxx
 
+# Alternative plugin: Headscale
+#- name: HEADSCALE_URL
+#  value: https://headscale.example.com
+#- name: HEADSCALE_API_KEY
+#  value: <yourapikey>
+#- name: HEADSCALE_SYNC_GROUPS_TO_POLICY
+#  value: "true"
+#- name: HEADSCALE_DELETE_NODES_ON_OFFBOARD
+#  value: "false"
+
 imagePullSecrets: []
 
 nameOverride: ""

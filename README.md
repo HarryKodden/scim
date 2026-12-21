@@ -109,6 +109,7 @@ At this moment the following Plugin Options are implementated:
 * Evolveum MidPoint (Users→UserType, Groups→RoleType via MidPoint REST) — see [MidPoint plugin](#midpoint-plugin)
 * LDAP
 * iRODS (Integrated Rule-Oriented Data System)
+* Headscale (Users→Headscale users, Groups→ACL policy groups) — see [Headscale plugin](#headscale-plugin)
 
 The actual Plugin is selected by providing the corresponding envrionment variables, see below.
 
@@ -138,6 +139,12 @@ services:
 If you already use another extension attribute name or namespace, override `MIDPOINT_SCIM_EXTENSION_NS`, `MIDPOINT_SCIM_EXTENSION_ATTR`, and optionally `MIDPOINT_SCIM_DETAILS_PATH` to match your SchemaType — the item must exist on both UserType and RoleType. Prefer DisplayHint `HIDDEN` so operators do not edit the raw JSON in the GUI.
 
 With `MIDPOINT_LEADING_GROUPS=true` (default), SCIM Group create binds to an existing MidPoint Role by `displayName`, and Group DELETE does not delete that Role (useful when MidPoint is system of record and another system echoes Group operations over SCIM).
+
+### Headscale plugin
+
+When `HEADSCALE_URL` is set, SCIM Users map to Headscale users and SCIM Groups sync into the Headscale ACL `groups` block. Headscale must run with `policy.mode: database` so the policy API can be updated. Full SCIM documents are cached under `DATA_PATH/headscale_scim_state`.
+
+The Headscale username is the SCIM `userName` when Headscale accepts that name, including a single `@`. Deactivating (`active=false`) or deleting a SCIM user expires that user's nodes (or deletes them when `HEADSCALE_DELETE_NODES_ON_OFFBOARD=true`) and removes the Headscale user. The plugin talks to `/api/headscale/v0` when available and falls back to `/api/v1`. Headscale `0.29.8` can set `displayName` and `email` only at user creation.
 
 ## Environment variables
 
@@ -176,6 +183,13 @@ This image uses environment variables for configuration.
 | `IRODS_ZONE` | iRODS zone name | tempZone | |
 | `IRODS_ADMIN_USERNAME` | iRODS service username for authentication | rods | |
 | `IRODS_ADMIN_PASSWORD` | iRODS service password for authentication | | |
+| `HEADSCALE_URL` | Headscale base URL. Enables the Headscale plugin | `https://headscale.example.com` | |
+| `HEADSCALE_API_KEY` | Headscale API key<br /><br />**Mandatory when HEADSCALE_URL is set** | | |
+| `HEADSCALE_SYNC_GROUPS_TO_POLICY` | When true, SCIM Groups are written into the Headscale ACL `groups` block | `true` | `true` |
+| `HEADSCALE_DELETE_NODES_ON_OFFBOARD` | When true, offboarding deletes the user's nodes instead of expiring them | `false` | `false` |
+| `HEADSCALE_API_VERSION` | Headscale API to use: `auto`, `v0`, or `v1` | `auto` | `auto` |
+| `HEADSCALE_VERIFY_SSL` | Verify TLS certificates when calling Headscale | `true` | `true` |
+| `HEADSCALE_TIMEOUT` | HTTP timeout in seconds for Headscale API calls | `10` | `10` |
 | `USER_MAPPING` | A JSON string that specify how attribute values should be mapped to different attributes | '{"userName": "sram_user_extension.eduPersonUniqueId"} | |
 | `GROUP_MAPPING` | A JSON string that specify how attribute values should be mapped to different attributes | '{"id": "displanNameuser_extension.eduPersonUniqueId"} | |
 | `USER_MODEL_NAME` | User model name | myUsers | Users |
